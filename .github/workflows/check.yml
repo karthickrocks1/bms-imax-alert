@@ -1,0 +1,30 @@
+name: BMS IMAX Seat Checker
+
+on:
+  schedule:
+    # Runs every 15 minutes (offset slightly from :00 to avoid queue delays)
+    - cron: '4,19,34,49 * * * *'
+  workflow_dispatch: # Allows manual testing anytime
+
+jobs:
+  check-seats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies & Playwright
+        run: |
+          pip install playwright requests
+          playwright install chromium --with-deps
+
+      - name: Run seat checker
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python check_seats.py
